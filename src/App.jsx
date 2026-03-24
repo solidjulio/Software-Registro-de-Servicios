@@ -1,0 +1,29 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import PublicLayout from './layouts/PublicLayout';
+import AdminLayout from './layouts/AdminLayout';
+import HomePage from './pages/HomePage';
+import StudentRegistrationPage from './pages/StudentRegistrationPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
+import AdminCasesPage from './pages/AdminCasesPage';
+import AdminCaseDetailPage from './pages/AdminCaseDetailPage';
+
+function App() {
+  return (
+    <Routes>
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/registro" element={<StudentRegistrationPage />} />
+      </Route>
+
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminDashboardPage />} />
+        <Route path="casos" element={<AdminCasesPage />} />
+        <Route path="casos/:id" element={<AdminCaseDetailPage />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export default App;

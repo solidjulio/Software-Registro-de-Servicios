@@ -1,0 +1,151 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import Button from '../components/common/Button';
+import StatusBadge from '../components/common/StatusBadge';
+import EmptyState from '../components/common/EmptyState';
+import SelectField from '../components/common/SelectField';
+import CaseInfoCard from '../components/admin/CaseInfoCard';
+import InternalNotesPanel from '../components/admin/InternalNotesPanel';
+import { getCaseById } from '../services/requestService';
+import { statusOptions } from '../utils/constants';
+import { formatDate, formatPhone } from '../utils/formatters';
+import { addInternalNote, updateCaseStatus } from '../services/requestService';
+
+function AdminCaseDetailPage() {
+  const { id } = useParams();
+  const [caseItem, setCaseItem] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getCaseById(id).then((data) => {
+      setCaseItem(data);
+      setLoading(false);
+    });
+  }, [id]);
+
+  const handleStatusChange = async (event) => {
+    const updated = await updateCaseStatus(id, event.target.value);
+    setCaseItem(updated);
+  };
+
+  const handleAddNote = async (content) => {
+    const updated = await addInternalNote(id, content);
+    setCaseItem(updated);
+  };
+
+  if (loading) {
+    return (
+      <EmptyState
+        title="Cargando detalle del caso"
+        description="Preparando informacion completa del expediente seleccionado."
+      />
+    );
+  }
+
+  if (!caseItem) {
+    return (
+      <EmptyState
+        title="Caso no encontrado"
+        description="El identificador solicitado no corresponde a ningun caso disponible."
+      />
+    );
+  }
+
+  return (
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <Link to="/admin/casos" className="text-sm font-semibold text-ink-700 hover:text-ink-900">
+            Volver a casos
+          </Link>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-semibold text-ink-900">{caseItem.caseNumber}</h1>
+            <StatusBadge status={caseItem.status} />
+          </div>
+          <p className="mt-2 text-sm leading-6 text-ink-600">
+            Registrado el {formatDate(caseItem.createdAt)}. Ultima actualizacion el{' '}
+            {formatDate(caseItem.updatedAt)}.
+          </p>
+        </div>
+        <Button variant="secondary">Exportar resumen</Button>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+        <div className="grid gap-6">
+          <CaseInfoCard title="Informacion del estudiante">
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-ink-400">Nombre</p>
+              <p className="mt-1 text-base font-medium text-ink-900">
+                {caseItem.student.nombre} {caseItem.student.apellidos}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-ink-400">Numero de estudiante</p>
+              <p className="mt-1 text-base font-medium text-ink-900">
+                {caseItem.student.numero_estudiante}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-ink-400">Programa</p>
+              <p className="mt-1 text-base font-medium text-ink-900">
+                {caseItem.student.programa_estudio}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-ink-400">Correo</p>
+              <p className="mt-1 text-base font-medium text-ink-900">
+                {caseItem.student.correo_electronico}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-ink-400">Telefono</p>
+              <p className="mt-1 text-base font-medium text-ink-900">
+                {formatPhone(caseItem.student.telefono)}
+              </p>
+            </div>
+          </CaseInfoCard>
+
+          <CaseInfoCard title="Solicitud registrada">
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-ink-400">Tipo de servicio</p>
+              <p className="mt-1 text-base font-medium text-ink-900">{caseItem.tipo_servicio}</p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-ink-400">Curso relacionado</p>
+              <p className="mt-1 text-base font-medium text-ink-900">
+                {caseItem.curso_relacionado || 'No especificado'}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-[0.18em] text-ink-400">Descripcion</p>
+              <p className="mt-1 text-base leading-7 text-ink-700">{caseItem.descripcion_asunto}</p>
+            </div>
+          </CaseInfoCard>
+        </div>
+
+        <div className="grid gap-6">
+          <div className="panel p-6">
+            <h3 className="text-lg font-semibold text-ink-900">Actualizar estado</h3>
+            <p className="mt-1 text-sm text-ink-500">
+              Usa esta accion para reflejar el progreso actual del caso.
+            </p>
+
+            <div className="mt-5">
+              <SelectField
+                label="Estado del caso"
+                name="status"
+                options={statusOptions}
+                value={caseItem.status}
+                onChange={handleStatusChange}
+              />
+            </div>
+          </div>
+
+          <InternalNotesPanel notes={caseItem.internalNotes} onAddNote={handleAddNote} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default AdminCaseDetailPage;
