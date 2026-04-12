@@ -4,12 +4,36 @@ import { addInternalNote, getCaseById, listCases, updateCaseStatus } from '../se
 export function useCases() {
   const [cases, setCases] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    listCases().then((data) => {
-      setCases(data);
-      setLoading(false);
-    });
+    let isMounted = true;
+
+    listCases()
+      .then((data) => {
+        if (!isMounted) {
+          return;
+        }
+
+        setCases(data);
+        setError('');
+      })
+      .catch((loadError) => {
+        if (!isMounted) {
+          return;
+        }
+
+        setError(loadError.message || 'No se pudieron cargar los casos.');
+      })
+      .finally(() => {
+        if (isMounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const refreshCase = async (id) => {
@@ -35,6 +59,7 @@ export function useCases() {
   return {
     cases,
     loading,
+    error,
     setCases,
     setCaseStatus,
     createNote,

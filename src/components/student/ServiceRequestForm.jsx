@@ -22,12 +22,14 @@ const initialValues = {
 function ServiceRequestForm({ onSuccess }) {
   const [formValues, setFormValues] = useState(initialValues);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
     setFormValues((currentValues) => ({ ...currentValues, [name]: value }));
     setErrors((currentErrors) => ({ ...currentErrors, [name]: '' }));
+    setSubmitError('');
   };
 
   const handleSubmit = async (event) => {
@@ -47,6 +49,9 @@ function ServiceRequestForm({ onSuccess }) {
       onSuccess(submission);
       setFormValues(initialValues);
       setErrors({});
+      setSubmitError('');
+    } catch (error) {
+      setSubmitError(error.message || 'No se pudo registrar la solicitud.');
     } finally {
       setIsSubmitting(false);
     }
@@ -146,10 +151,15 @@ function ServiceRequestForm({ onSuccess }) {
         </div>
       </div>
 
+      {submitError ? (
+        <div className="mt-6 rounded-3xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {submitError}
+        </div>
+      ) : null}
+
       <div className="mt-8 flex flex-col gap-3 border-t border-ink-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm leading-6 text-ink-500">
-          Este flujo usa datos simulados por ahora y esta preparado para integrarse con Supabase mas
-          adelante.
+          Este flujo ya puede registrar solicitudes en Supabase cuando el proyecto esta configurado.
         </p>
         <Button type="submit" className="sm:min-w-52" disabled={isSubmitting}>
           {isSubmitting ? 'Registrando solicitud...' : 'Enviar solicitud'}

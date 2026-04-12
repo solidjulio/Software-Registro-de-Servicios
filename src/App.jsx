@@ -6,6 +6,8 @@ import StudentRegistrationPage from './pages/StudentRegistrationPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminCasesPage from './pages/AdminCasesPage';
 import AdminCaseDetailPage from './pages/AdminCaseDetailPage';
+import AdminLoginPage from './pages/AdminLoginPage';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 
 function App() {
   return (
@@ -13,12 +15,15 @@ function App() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/registro" element={<StudentRegistrationPage />} />
+        <Route path="/admin/login" element={<AdminLoginPage />} />
       </Route>
 
-      <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<AdminDashboardPage />} />
-        <Route path="casos" element={<AdminCasesPage />} />
-        <Route path="casos/:id" element={<AdminCaseDetailPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="casos" element={<AdminCasesPage />} />
+          <Route path="casos/:id" element={<AdminCaseDetailPage />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

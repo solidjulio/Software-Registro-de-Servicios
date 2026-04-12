@@ -145,21 +145,3 @@ export const emptyFilters = {
   registrationDate: '',
   caseStatus: '',
 };
-
-export const mockStats = [
-  {
-    label: 'Casos activos',
-    value: '18',
-    caption: '3 casos nuevos en las ultimas 24 horas',
-  },
-  {
-    label: 'Tiempo promedio de respuesta',
-    value: '1.8 dias',
-    caption: 'Meta institucional: menos de 2 dias',
-  },
-  {
-    label: 'Casos cerrados este mes',
-    value: '42',
-    caption: '92% atendidos dentro del SLA',
-  },
-];

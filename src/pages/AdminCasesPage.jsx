@@ -8,7 +8,7 @@ import { useCases } from '../hooks/useCases';
 import { useCaseFilters } from '../hooks/useCaseFilters';
 
 function AdminCasesPage() {
-  const { cases, loading } = useCases();
+  const { cases, loading, error } = useCases();
   const [filters, setFilters] = useState(emptyFilters);
   const filteredCases = useCaseFilters(cases, filters);
 
@@ -36,6 +36,8 @@ function AdminCasesPage() {
           title="Cargando lista de casos"
           description="Obteniendo solicitudes del servicio local simulado."
         />
+      ) : error ? (
+        <EmptyState title="No se pudieron cargar los casos" description={error} />
       ) : filteredCases.length === 0 ? (
         <EmptyState
           title="No hay resultados con esos filtros"

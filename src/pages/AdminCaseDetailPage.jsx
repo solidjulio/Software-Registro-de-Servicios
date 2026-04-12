@@ -10,27 +10,63 @@ import { getCaseById } from '../services/requestService';
 import { statusOptions } from '../utils/constants';
 import { formatDate, formatPhone } from '../utils/formatters';
 import { addInternalNote, updateCaseStatus } from '../services/requestService';
+import { exportCaseSummary } from '../utils/exporters';
 
 function AdminCaseDetailPage() {
   const { id } = useParams();
   const [caseItem, setCaseItem] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    getCaseById(id).then((data) => {
-      setCaseItem(data);
-      setLoading(false);
-    });
+    let isMounted = true;
+
+    getCaseById(id)
+      .then((data) => {
+        if (!isMounted) {
+          return;
+        }
+
+        setCaseItem(data);
+        setError('');
+      })
+      .catch((loadError) => {
+        if (!isMounted) {
+          return;
+        }
+
+        setError(loadError.message || 'No se pudo cargar el caso.');
+      })
+      .finally(() => {
+        if (isMounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
   const handleStatusChange = async (event) => {
-    const updated = await updateCaseStatus(id, event.target.value);
-    setCaseItem(updated);
+    try {
+      const updated = await updateCaseStatus(id, event.target.value);
+      setCaseItem(updated);
+      setError('');
+    } catch (updateError) {
+      setError(updateError.message || 'No se pudo actualizar el estado.');
+    }
   };
 
   const handleAddNote = async (content) => {
-    const updated = await addInternalNote(id, content);
-    setCaseItem(updated);
+    try {
+      const updated = await addInternalNote(id, content);
+      setCaseItem(updated);
+      setError('');
+    } catch (noteError) {
+      setError(noteError.message || 'No se pudo guardar la nota.');
+      throw noteError;
+    }
   };
 
   if (loading) {
@@ -45,8 +81,10 @@ function AdminCaseDetailPage() {
   if (!caseItem) {
     return (
       <EmptyState
-        title="Caso no encontrado"
-        description="El identificador solicitado no corresponde a ningun caso disponible."
+        title={error ? 'No se pudo abrir el caso' : 'Caso no encontrado'}
+        description={
+          error || 'El identificador solicitado no corresponde a ningun caso disponible.'
+        }
       />
     );
   }
@@ -67,8 +105,16 @@ function AdminCaseDetailPage() {
             {formatDate(caseItem.updatedAt)}.
           </p>
         </div>
-        <Button variant="secondary">Exportar resumen</Button>
+        <Button variant="secondary" onClick={() => exportCaseSummary(caseItem)}>
+          Exportar resumen
+        </Button>
       </div>
+
+      {error ? (
+        <div className="rounded-3xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
+          {error}
+        </div>
+      ) : null}
 
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <div className="grid gap-6">

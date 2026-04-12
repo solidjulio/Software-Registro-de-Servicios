@@ -1,7 +1,17 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import Button from '../common/Button';
 import { dashboardLinks } from '../../utils/constants';
+import { useAuth } from '../../context/AuthContext';
 
 function AdminSidebar() {
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/admin/login', { replace: true });
+  };
+
   return (
     <aside className="panel h-fit p-4">
       <div className="rounded-3xl bg-ink-900 p-5 text-white">
@@ -10,6 +20,11 @@ function AdminSidebar() {
         <p className="mt-2 text-sm leading-6 text-white/75">
           Monitoreo de solicitudes, estatus y notas de seguimiento.
         </p>
+        {user?.email ? (
+          <p className="mt-4 rounded-2xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-white/80">
+            Sesion: {user.email}
+          </p>
+        ) : null}
       </div>
 
       <nav className="mt-4 grid gap-2">
@@ -30,6 +45,12 @@ function AdminSidebar() {
           </NavLink>
         ))}
       </nav>
+
+      <div className="mt-4">
+        <Button variant="ghost" className="w-full" onClick={handleSignOut}>
+          Cerrar sesion
+        </Button>
+      </div>
     </aside>
   );
 }

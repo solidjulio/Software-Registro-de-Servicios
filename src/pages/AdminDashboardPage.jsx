@@ -3,12 +3,13 @@ import EmptyState from '../components/common/EmptyState';
 import PageIntro from '../components/common/PageIntro';
 import RequestsTable from '../components/admin/RequestsTable';
 import StatCard from '../components/admin/StatCard';
-import { mockStats } from '../mock/cases';
 import { useCases } from '../hooks/useCases';
 import Button from '../components/common/Button';
+import { buildDashboardStats } from '../utils/dashboardStats';
 
 function AdminDashboardPage() {
-  const { cases, loading } = useCases();
+  const { cases, loading, error } = useCases();
+  const stats = buildDashboardStats(cases);
 
   return (
     <>
@@ -24,7 +25,7 @@ function AdminDashboardPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        {mockStats.map((item) => (
+        {stats.map((item) => (
           <StatCard key={item.label} {...item} />
         ))}
       </div>
@@ -42,6 +43,8 @@ function AdminDashboardPage() {
             title="Cargando solicitudes"
             description="Preparando datos simulados para el panel administrativo."
           />
+        ) : error ? (
+          <EmptyState title="No se pudo cargar el dashboard" description={error} />
         ) : (
           <RequestsTable cases={cases.slice(0, 4)} />
         )}

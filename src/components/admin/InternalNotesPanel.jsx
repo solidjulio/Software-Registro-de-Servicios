@@ -4,6 +4,7 @@ import { formatDate } from '../../utils/formatters';
 
 function InternalNotesPanel({ notes, onAddNote }) {
   const [value, setValue] = useState('');
+  const [error, setError] = useState('');
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -12,8 +13,13 @@ function InternalNotesPanel({ notes, onAddNote }) {
       return;
     }
 
-    await onAddNote(value.trim());
-    setValue('');
+    try {
+      await onAddNote(value.trim());
+      setValue('');
+      setError('');
+    } catch (saveError) {
+      setError(saveError.message || 'No se pudo guardar la nota.');
+    }
   };
 
   return (
@@ -35,6 +41,7 @@ function InternalNotesPanel({ notes, onAddNote }) {
         <div className="mt-4 flex justify-end">
           <Button type="submit">Guardar nota</Button>
         </div>
+        {error ? <p className="mt-3 text-sm text-rose-600">{error}</p> : null}
       </form>
 
       <div className="mt-6 grid gap-4">
