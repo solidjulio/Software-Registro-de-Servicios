@@ -9,6 +9,8 @@ export function AuthProvider({ children }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(isSupabaseConfigured);
 
+  // El acceso al panel depende de que el usuario autenticado exista
+  // en public.admin_users y tenga la bandera is_active en true.
   async function resolveAdminStatus(nextSession) {
     if (!nextSession) {
       setIsAdmin(false);

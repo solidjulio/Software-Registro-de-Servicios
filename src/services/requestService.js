@@ -117,6 +117,8 @@ function buildCaseSelectQuery(client) {
 }
 
 export async function listCases() {
+  // Mientras faltan credenciales o backend, el flujo local sigue operativo
+  // para no bloquear el desarrollo del frontend.
   if (!isSupabaseConfigured) {
     return Promise.resolve(casesStore);
   }
@@ -157,6 +159,8 @@ export async function createStudentRequest(payload) {
   const client = getSupabaseClient();
   const newCase = createLocalCase(payload);
 
+  // La insercion publica no intenta leer de vuelta la fila porque el RLS
+  // permite crear casos anonimos, pero no listarlos sin autenticacion admin.
   const { error } = await client
     .from('cases')
     .insert({
