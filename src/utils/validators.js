@@ -41,3 +41,31 @@ export function validateStudentRequest(values) {
 
   return errors;
 }
+
+export function validateStudentCaseLookup(values) {
+  const errors = {};
+
+  if (!values.firstName?.trim()) {
+    errors.firstName = 'Ingresa tu nombre.';
+  }
+
+  if (!values.lastName?.trim()) {
+    errors.lastName = 'Ingresa tu apellido.';
+  }
+
+  if (!values.studentNumber?.trim()) {
+    errors.studentNumber = 'Ingresa tu numero de estudiante.';
+  }
+
+  if (!values.academicProgram?.trim()) {
+    errors.academicProgram = 'Selecciona tu programa de estudio.';
+  }
+
+  if (!values.email?.trim()) {
+    errors.email = 'Ingresa tu correo electronico.';
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+    errors.email = 'Ingresa un correo electronico valido.';
+  }
+
+  return errors;
+}

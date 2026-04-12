@@ -10,16 +10,23 @@ function HomePage() {
           <PageIntro
             eyebrow="Portal institucional"
             title="Canal digital para registrar solicitudes estudiantiles"
-            description="Este portal centraliza la recepción de casos académicos y administrativos. El estudiantado puede completar su solicitud desde el teléfono y el personal autorizado puede dar seguimiento desde el panel interno."
+            description="Este portal ofrece un punto de entrada claro para registrar solicitudes académicas y administrativas. El formulario está pensado para uso móvil y el seguimiento interno se gestiona desde el panel administrativo."
           />
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link to="/registro">
               <Button className="w-full sm:w-auto">Registrar una solicitud</Button>
             </Link>
-            <Link to="/admin">
+            <Link to="/consulta">
               <Button variant="secondary" className="w-full sm:w-auto">
-                Entrar al panel admin
+                Consultar una solicitud
+              </Button>
+            </Link>
+            <Link to="/qr">
+              <Button
+                className="w-full bg-brand-600 text-white hover:bg-brand-700 focus:ring-brand-100 sm:w-auto"
+              >
+                Código QR
               </Button>
             </Link>
           </div>
@@ -42,24 +49,23 @@ function HomePage() {
 
         <div className="grid gap-4">
           <div className="rounded-[1.75rem] border border-sun-200 bg-sun-50 p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-ink-500">
-              Ruta recomendada para el QR
-            </p>
-            <p className="mt-4 text-3xl font-semibold text-ink-900">/registro</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-ink-500">Para estudiantes</p>
+            <h2 className="mt-4 text-2xl font-semibold text-ink-900">Cuándo usar este sistema</h2>
             <p className="mt-3 text-sm leading-6 text-ink-600">
-              El código QR publicado en afiches, oficinas o puntos de servicio debe dirigir
-              directamente al formulario para reducir fricción y agilizar la captura del caso.
+              Utiliza este portal cuando necesites orientar una gestión académica, reportar una
+              situación relacionada con matrícula, solicitar seguimiento administrativo o dejar
+              constancia de una consulta formal para atención del departamento.
             </p>
           </div>
 
           <div className="rounded-[1.75rem] border border-black/10 bg-ink-900 p-6 text-white">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sun-300">
-              Alcance del portal
+              Antes de enviar
             </p>
             <ul className="mt-4 grid gap-3 text-sm leading-6 text-white/80">
-              <li>Orientación académica y consultas administrativas.</li>
-              <li>Cambios relacionados con matrícula o procesos estudiantiles.</li>
-              <li>Seguimiento institucional mediante estado y notas internas.</li>
+              <li>Ten a la mano tu número de estudiante y tu correo institucional o personal activo.</li>
+              <li>Describe el asunto con suficiente detalle para facilitar la evaluación inicial.</li>
+              <li>Si el caso se relaciona con un curso, incluye el código correcto en el formulario.</li>
             </ul>
           </div>
         </div>
@@ -77,7 +83,7 @@ function HomePage() {
 
         <article className="rounded-[1.75rem] border border-black/10 bg-white p-6 shadow-panel">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ink-500">Paso 2</p>
-          <h2 className="mt-3 text-xl font-semibold text-ink-900">Generación del expediente</h2>
+          <h2 className="mt-3 text-xl font-semibold text-ink-900">Confirmación del caso</h2>
           <p className="mt-3 text-sm leading-6 text-ink-600">
             El sistema registra el caso, conserva la información esencial y devuelve un identificador
             para referencia.
@@ -94,37 +100,6 @@ function HomePage() {
         </article>
       </section>
 
-      <section className="rounded-[2rem] border border-black/10 bg-white p-6 shadow-panel sm:p-8">
-        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ink-500">Información general</p>
-            <h2 className="mt-3 text-2xl font-semibold text-ink-900">
-              Recomendaciones para el uso del sistema
-            </h2>
-            <div className="mt-4 grid gap-3 text-sm leading-7 text-ink-600">
-              <p>Verifica que el QR publicado resuelva a la ruta pública terminada en `/registro`.</p>
-              <p>Solicita al estudiantado que complete correo, teléfono y descripción del asunto con datos vigentes.</p>
-              <p>Utiliza el panel administrativo para documentar seguimiento, cambios de estado y cierre del expediente.</p>
-            </div>
-          </div>
-
-          <div className="rounded-[1.75rem] border border-black/10 bg-slate-50 p-6">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-ink-500">
-              Accesos del portal
-            </p>
-            <div className="mt-4 grid gap-3">
-              <Link to="/registro">
-                <Button className="w-full">Formulario público</Button>
-              </Link>
-              <Link to="/admin">
-                <Button variant="secondary" className="w-full">
-                  Panel administrativo
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

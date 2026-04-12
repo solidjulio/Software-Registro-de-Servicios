@@ -3,6 +3,8 @@ import PublicLayout from './layouts/PublicLayout';
 import AdminLayout from './layouts/AdminLayout';
 import HomePage from './pages/HomePage';
 import StudentRegistrationPage from './pages/StudentRegistrationPage';
+import StudentCaseLookupPage from './pages/StudentCaseLookupPage';
+import PublicQrPage from './pages/PublicQrPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AdminCasesPage from './pages/AdminCasesPage';
 import AdminCaseDetailPage from './pages/AdminCaseDetailPage';
@@ -15,6 +17,8 @@ function App() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/registro" element={<StudentRegistrationPage />} />
+        <Route path="/consulta" element={<StudentCaseLookupPage />} />
+        <Route path="/qr" element={<PublicQrPage />} />
         <Route path="/admin/login" element={<AdminLoginPage />} />
       </Route>
 

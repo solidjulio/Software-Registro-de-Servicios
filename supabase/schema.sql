@@ -15,8 +15,12 @@ create table if not exists public.cases (
   phone text not null,
   service_type text not null,
   related_course text,
-  issue_description text not null
+  issue_description text not null,
+  public_message text not null default ''
 );
+
+alter table public.cases
+add column if not exists public_message text not null default '';
 
 create table if not exists public.admin_users (
   id uuid primary key default gen_random_uuid(),
@@ -57,6 +61,52 @@ as $$
     where user_id = auth.uid()
       and is_active = true
   );
+$$;
+
+create or replace function public.lookup_student_case(
+  p_case_number text,
+  p_first_name text,
+  p_last_name text,
+  p_student_number text,
+  p_email text,
+  p_academic_program text
+)
+returns table (
+  case_number text,
+  status text,
+  created_at timestamptz,
+  updated_at timestamptz,
+  service_type text,
+  related_course text,
+  public_message text,
+  student_name text
+)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select
+    c.case_number,
+    c.status,
+    c.created_at,
+    c.updated_at,
+    c.service_type,
+    c.related_course,
+    c.public_message,
+    concat(c.student_first_name, ' ', c.student_last_name) as student_name
+  from public.cases c
+  where lower(c.student_first_name) = lower(trim(p_first_name))
+    and lower(c.student_last_name) = lower(trim(p_last_name))
+    and lower(c.student_number) = lower(trim(p_student_number))
+    and lower(c.email) = lower(trim(p_email))
+    and lower(c.academic_program) = lower(trim(p_academic_program))
+    and (
+      p_case_number is null
+      or trim(p_case_number) = ''
+      or lower(c.case_number) = lower(trim(p_case_number))
+    )
+  order by c.created_at desc;
 $$;
 
 drop policy if exists "Public can insert cases" on public.cases;

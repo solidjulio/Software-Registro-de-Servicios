@@ -20,6 +20,8 @@ export const mockCases = [
     curso_relacionado: 'INGE 3015',
     descripcion_asunto:
       'Necesita orientacion para ajustar su secuencia academica luego de una baja parcial durante el semestre.',
+    publicMessage:
+      'Su caso se encuentra en evaluacion. Si se requiere informacion adicional, el departamento se comunicara por correo.',
     internalNotes: [
       {
         id: 'note-1',
@@ -48,6 +50,7 @@ export const mockCases = [
     curso_relacionado: 'MATE 3001',
     descripcion_asunto:
       'Solicita apoyo para tramitar un cambio de matricula por choque de horario entre cursos medulares.',
+    publicMessage: '',
     internalNotes: [],
   },
   {
@@ -69,6 +72,8 @@ export const mockCases = [
     curso_relacionado: '',
     descripcion_asunto:
       'Consulta sobre certificacion de progreso academico para proceso de internado de verano.',
+    publicMessage:
+      'La solicitud fue atendida. Revise su correo para ver los documentos e instrucciones enviados.',
     internalNotes: [
       {
         id: 'note-2',
@@ -97,6 +102,8 @@ export const mockCases = [
     curso_relacionado: 'BIOL 4995',
     descripcion_asunto:
       'Presenta una reclamacion formal relacionada con evaluacion final y proceso de reconsideracion.',
+    publicMessage:
+      'El caso fue referido al comite correspondiente. El seguimiento continuara por los canales oficiales.',
     internalNotes: [
       {
         id: 'note-3',
@@ -125,6 +132,8 @@ export const mockCases = [
     curso_relacionado: '',
     descripcion_asunto:
       'Solicitud para tramitar cambio de concentracion a partir del proximo termino academico.',
+    publicMessage:
+      'La gestion fue completada satisfactoriamente. No se requieren acciones adicionales de su parte en este momento.',
     internalNotes: [
       {
         id: 'note-4',

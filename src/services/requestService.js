@@ -48,6 +48,7 @@ function createLocalCase(payload) {
     tipo_servicio: payload.tipo_servicio,
     curso_relacionado: payload.curso_relacionado,
     descripcion_asunto: payload.descripcion_asunto,
+    publicMessage: '',
     internalNotes: [],
   };
 }
@@ -80,6 +81,7 @@ function mapCaseRow(row) {
     tipo_servicio: row.service_type,
     curso_relacionado: row.related_course || '',
     descripcion_asunto: row.issue_description,
+    publicMessage: row.public_message || '',
     internalNotes: [...(row.internal_notes || [])]
       .sort((left, right) => new Date(right.created_at) - new Date(left.created_at))
       .map(mapInternalNote),
@@ -106,6 +108,7 @@ function buildCaseSelectQuery(client) {
         service_type,
         related_course,
         issue_description,
+        public_message,
         internal_notes (
           id,
           author,
@@ -179,6 +182,7 @@ export async function createStudentRequest(payload) {
       service_type: newCase.tipo_servicio,
       related_course: newCase.curso_relacionado || null,
       issue_description: newCase.descripcion_asunto,
+      public_message: '',
     })
 
   if (error) {
@@ -273,4 +277,101 @@ export async function addInternalNote(id, content) {
   }
 
   return getCaseById(id);
+}
+
+export async function updateCasePublicMessage(id, publicMessage) {
+  if (!isSupabaseConfigured) {
+    persistCases(
+      casesStore.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              publicMessage,
+              updatedAt: getTodayDateString(),
+            }
+          : item,
+      ),
+    );
+
+    return Promise.resolve(casesStore.find((item) => item.id === id));
+  }
+
+  const client = getSupabaseClient();
+  const { error } = await client
+    .from('cases')
+    .update({
+      public_message: publicMessage,
+      updated_at: getTodayDateString(),
+    })
+    .eq('id', id);
+
+  if (error) {
+    throw new Error(`No se pudo actualizar el mensaje visible al estudiante: ${error.message}`);
+  }
+
+  return getCaseById(id);
+}
+
+export async function lookupStudentCase({
+  caseNumber,
+  firstName,
+  lastName,
+  studentNumber,
+  email,
+  academicProgram,
+}) {
+  if (!isSupabaseConfigured) {
+    const normalizedCaseNumber = caseNumber?.trim().toLowerCase();
+    const foundCases = casesStore.filter(
+      (item) =>
+        item.student.nombre.toLowerCase() === firstName.trim().toLowerCase() &&
+        item.student.apellidos.toLowerCase() === lastName.trim().toLowerCase() &&
+        item.student.numero_estudiante.toLowerCase() === studentNumber.trim().toLowerCase() &&
+        item.student.correo_electronico.toLowerCase() === email.trim().toLowerCase() &&
+        item.student.programa_estudio.toLowerCase() === academicProgram.trim().toLowerCase() &&
+        (!normalizedCaseNumber || item.caseNumber.toLowerCase() === normalizedCaseNumber),
+    );
+
+    if (foundCases.length === 0) {
+      return [];
+    }
+
+    return foundCases
+      .sort((left, right) => new Date(right.createdAt) - new Date(left.createdAt))
+      .map((foundCase) => ({
+        caseNumber: foundCase.caseNumber,
+        status: foundCase.status,
+        createdAt: foundCase.createdAt,
+        updatedAt: foundCase.updatedAt,
+        serviceType: foundCase.tipo_servicio,
+        relatedCourse: foundCase.curso_relacionado,
+        publicMessage: foundCase.publicMessage || '',
+        studentName: `${foundCase.student.nombre} ${foundCase.student.apellidos}`,
+      }));
+  }
+
+  const client = getSupabaseClient();
+  const { data, error } = await client.rpc('lookup_student_case', {
+    p_case_number: caseNumber?.trim() || null,
+    p_first_name: firstName.trim(),
+    p_last_name: lastName.trim(),
+    p_student_number: studentNumber.trim(),
+    p_email: email.trim(),
+    p_academic_program: academicProgram.trim(),
+  });
+
+  if (error) {
+    throw new Error(`No se pudo consultar el estado de la solicitud: ${error.message}`);
+  }
+
+  return (data || []).map((item) => ({
+    caseNumber: item.case_number,
+    status: item.status,
+    createdAt: item.created_at,
+    updatedAt: item.updated_at,
+    serviceType: item.service_type,
+    relatedCourse: item.related_course || '',
+    publicMessage: item.public_message || '',
+    studentName: item.student_name,
+  }));
 }

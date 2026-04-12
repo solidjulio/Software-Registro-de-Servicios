@@ -4,12 +4,13 @@ import Button from '../components/common/Button';
 import StatusBadge from '../components/common/StatusBadge';
 import EmptyState from '../components/common/EmptyState';
 import SelectField from '../components/common/SelectField';
+import TextAreaField from '../components/common/TextAreaField';
 import CaseInfoCard from '../components/admin/CaseInfoCard';
 import InternalNotesPanel from '../components/admin/InternalNotesPanel';
 import { getCaseById } from '../services/requestService';
 import { statusOptions } from '../utils/constants';
 import { formatDate, formatPhone } from '../utils/formatters';
-import { addInternalNote, updateCaseStatus } from '../services/requestService';
+import { addInternalNote, updateCasePublicMessage, updateCaseStatus } from '../services/requestService';
 import { exportCaseSummary } from '../utils/exporters';
 
 function AdminCaseDetailPage() {
@@ -17,6 +18,7 @@ function AdminCaseDetailPage() {
   const [caseItem, setCaseItem] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [publicMessageDraft, setPublicMessageDraft] = useState('');
 
   useEffect(() => {
     let isMounted = true;
@@ -28,6 +30,7 @@ function AdminCaseDetailPage() {
         }
 
         setCaseItem(data);
+        setPublicMessageDraft(data?.publicMessage || '');
         setError('');
       })
       .catch((loadError) => {
@@ -66,6 +69,18 @@ function AdminCaseDetailPage() {
     } catch (noteError) {
       setError(noteError.message || 'No se pudo guardar la nota.');
       throw noteError;
+    }
+  };
+
+  const handleSavePublicMessage = async () => {
+    try {
+      // Este mensaje no es una nota interna: se expone en la consulta publica
+      // cuando el estudiante revisa el estado de su solicitud.
+      const updated = await updateCasePublicMessage(id, publicMessageDraft.trim());
+      setCaseItem(updated);
+      setError('');
+    } catch (messageError) {
+      setError(messageError.message || 'No se pudo guardar el mensaje para el estudiante.');
     }
   };
 
@@ -188,6 +203,27 @@ function AdminCaseDetailPage() {
           </div>
 
           <InternalNotesPanel notes={caseItem.internalNotes} onAddNote={handleAddNote} />
+
+          <div className="panel p-6">
+            <h3 className="text-lg font-semibold text-ink-900">Mensaje visible al estudiante</h3>
+            <p className="mt-1 text-sm text-ink-500">
+              Este texto se muestra en la consulta pública del caso cuando el estudiante verifica su
+              solicitud.
+            </p>
+
+            <div className="mt-5 grid gap-4">
+              <TextAreaField
+                label="Mensaje publicado"
+                name="publicMessage"
+                value={publicMessageDraft}
+                onChange={(event) => setPublicMessageDraft(event.target.value)}
+                placeholder="Ej. Su caso se encuentra en revision. Recibira seguimiento por correo."
+              />
+              <div className="flex justify-end">
+                <Button onClick={handleSavePublicMessage}>Guardar mensaje</Button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
