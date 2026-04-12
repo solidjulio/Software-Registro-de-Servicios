@@ -3,6 +3,7 @@ import EmptyState from '../components/common/EmptyState';
 import PageIntro from '../components/common/PageIntro';
 import RequestsTable from '../components/admin/RequestsTable';
 import StatCard from '../components/admin/StatCard';
+import QRCodeCard from '../components/admin/QRCodeCard';
 import { useCases } from '../hooks/useCases';
 import Button from '../components/common/Button';
 import { buildDashboardStats } from '../utils/dashboardStats';
@@ -29,6 +30,8 @@ function AdminDashboardPage() {
           <StatCard key={item.label} {...item} />
         ))}
       </div>
+
+      <QRCodeCard />
 
       <section className="grid gap-4">
         <div className="flex items-center justify-between gap-3">

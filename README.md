@@ -67,12 +67,14 @@ Copia `.env.example` a `.env` y completa:
 ```env
 VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=tu-clave-publica
+VITE_PUBLIC_APP_URL=https://tu-sitio.netlify.app
 ```
 
 Notas:
 
 - la clave correcta para frontend es la `publishable key`
 - no se debe usar `service_role` en el cliente
+- `VITE_PUBLIC_APP_URL` permite fijar la URL pública que usará el QR del formulario
 - `.env` y variantes sensibles están excluidos del repositorio mediante `.gitignore`
 
 ## Configuración de Supabase
